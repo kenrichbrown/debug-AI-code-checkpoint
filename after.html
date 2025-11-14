@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pricing Cards - Refactored</title>
+    <style>
+      /* Page layout */
+      body {
+        font-family: Arial, Helvetica, sans-serif;
+        background-color: #f6f7f9;
+        margin: 0;
+        padding: 40px 16px;
+      }
+
+      .container {
+        max-width: 960px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 24px;
+      }
+
+      /* Reusable pricing card styles (used by the web component shadow DOM) */
+      .pricing {
+        width: 100%;
+        background-color: #fff;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.08);
+        padding: 16px;
+        text-align: left;
+        border-radius: 10px;
+      }
+
+      .title {
+        font-size: 22px;
+        font-weight: bold;
+        margin: 0 0 8px 0;
+      }
+
+      .price {
+        font-size: 18px;
+        color: #0a7a2a;
+        margin: 0 0 12px 0;
+      }
+
+      .features {
+        list-style: none;
+        padding-left: 0;
+        margin: 0 0 12px 0;
+      }
+
+      .features li {
+        padding: 6px 0;
+        border-bottom: 1px solid #eee;
+      }
+
+      .features li:last-child {
+        border-bottom: none;
+      }
+
+      .btn {
+        background: #1e63ff;
+        color: #fff;
+        padding: 10px 16px;
+        border: none;
+        border-radius: 6px;
+        margin-top: 10px;
+        cursor: pointer;
+      }
+
+      .btn:hover,
+      .btn:focus-visible {
+        background: #174fcc;
+      }
+
+      /* Allow progressive enhancement for non-shadow fallback (if needed) */
+      pricing-card {
+        display: block;
+      }
+    </style>
+    <script>
+      class PricingCard extends HTMLElement {
+        static get observedAttributes() {
+          return ["title", "price", "features", "btn"];
+        }
+
+        constructor() {
+          super();
+          this.attachShadow({ mode: "open" });
+        }
+
+        connectedCallback() {
+          this.render();
+        }
+
+        attributeChangedCallback() {
+          this.render();
+        }
+
+        parseFeatures(featuresAttr) {
+          if (!featuresAttr) return [];
+          try {
+            // Allow JSON array or comma-separated string
+            if (featuresAttr.trim().startsWith("[")) {
+              const arr = JSON.parse(featuresAttr);
+              return Array.isArray(arr) ? arr : [];
+            }
+            return featuresAttr
+              .split(",")
+              .map((s) => s.trim())
+              .filter(Boolean);
+          } catch (e) {
+            return featuresAttr
+              .split(",")
+              .map((s) => s.trim())
+              .filter(Boolean);
+          }
+        }
+
+        render() {
+          const title = this.getAttribute("title") || "Plan";
+          const price = this.getAttribute("price") || "$0";
+          const btn = this.getAttribute("btn") || "Choose Plan";
+          const features = this.parseFeatures(this.getAttribute("features"));
+
+          const style = document.createElement("style");
+          style.textContent = `
+      :host { display: block; }
+      .pricing { width: 100%; background-color: #fff; box-shadow: 0 0 10px rgba(0,0,0,0.08); padding: 16px; text-align: left; border-radius: 10px; }
+      .title { font-size: 22px; font-weight: bold; margin: 0 0 8px 0; }
+      .price { font-size: 18px; color: #0a7a2a; margin: 0 0 12px 0; }
+      .features { list-style: none; padding-left: 0; margin: 0 0 12px 0; }
+      .features li { padding: 6px 0; border-bottom: 1px solid #eee; }
+      .features li:last-child { border-bottom: none; }
+      .btn { background: #1e63ff; color: #fff; padding: 10px 16px; border: none; border-radius: 6px; margin-top: 10px; cursor: pointer; }
+      .btn:hover, .btn:focus-visible { background: #174fcc; }
+    `;
+
+          const container = document.createElement("div");
+          container.setAttribute("class", "pricing");
+          container.innerHTML = `
+      <h2 class="title">${title}</h2>
+      <p class="price" aria-label="price">${price}</p>
+      <ul class="features" role="list">
+        ${features.map((f) => `<li>${f}</li>`).join("")}
+      </ul>
+      <button class="btn" type="button">${btn}</button>
+    `;
+
+          this.shadowRoot.innerHTML = "";
+          this.shadowRoot.appendChild(style);
+          this.shadowRoot.appendChild(container);
+        }
+      }
+
+      customElements.define("pricing-card", PricingCard);
+    </script>
+  </head>
+  <body>
+    <div class="container" aria-label="Pricing plans">
+      <pricing-card
+        title="Basic Plan"
+        price="$9.99 / month"
+        features='["1 GB Storage","Basic Support","All Core Features"]'
+        btn="Start Trial"
+      ></pricing-card>
+      <pricing-card
+        title="Pro Plan"
+        price="$19.99 / month"
+        features='["10 GB Storage","Priority Support","Advanced Analytics"]'
+        btn="Get Pro"
+      ></pricing-card>
+      <pricing-card
+        title="Business"
+        price="$49.99 / month"
+        features="Storage: 100 GB, SLA Support, Team Access"
+        btn="Contact Sales"
+      ></pricing-card>
+    </div>
+  </body>
+</html>
+
+<!-- PROMPT
+This is a messy html file with layout bugs, i need you to identify, fix and explain the layout bugs, also, 
+i want you to refactor the pricing card into a reusable element using (title, price, features and btn). 
+Fix this and move the updated code to the after.html file leaving the messy code in the before.html file,
+so i can compare them.
+-->
